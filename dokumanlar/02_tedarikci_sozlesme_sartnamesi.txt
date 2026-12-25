@@ -1,0 +1,17 @@
+﻿DOKÜMAN KODU: SAT-04 | REVİZYON: 1.8 | YÜRÜRLÜK: 15.10.2026
+TEDARİKÇİ SATIN ALMA VE SÖZLEŞME ŞARTNAMESİ
+
+MADDE 1 - TESLİMAT VE GECİKME CEZALARI
+- Tedarikçi, sipariş onayında belirtilen tarihte malzemeyi eksiksiz teslim etmekle yükümlüdür.
+- Mücbir sebep olmaksızın yaşanan gecikmelerde ilk 2 iş günü tolerans süresi olarak kabul edilir.
+- 3. iş gününden itibaren her geciken iş günü için geciken kısım tutarının %0,5'i (binde beş) oranında gecikme cezası faturadan düşülür.
+- Gecikme 10 iş gününü aşarsa alıcı, siparişi tek taraflı ve cezasız iptal etme ve oluşan fiyat farkını tedarikçiye rücu etme hakkına sahiptir.
+
+MADDE 2 - ÖDEME VE FATURALANDIRMA
+- Standart ödeme vadesi, mal kabul tutanağının imzalanmasını takip eden 45 takvim günüdür.
+- Peşin veya 7 gün içinde yapılan ödemelerde aksi belirtilmedikçe %4 erken ödeme iskontosu talep edilir.
+- İrsaliye numarası ve sipariş kodu (PO) yer almayan faturalar muhasebe tarafından işleme alınmaz.
+
+MADDE 3 - GARANTİ VE AYIPLI MAL İADESİ
+- Teslim edilen tüm endüstriyel parçalar, teslim tarihinden itibaren 24 ay üretim hatasına karşı garantilidir.
+- Giriş kalite kontrolde reddedilen ayıplı ürünler, bildirimden itibaren en geç 5 iş günü içinde masrafı tamamen tedarikçiye ait olmak üzere geri alınır ve yenisiyle değiştirilir.

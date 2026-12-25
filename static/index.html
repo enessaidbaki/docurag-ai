@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocuRAG AI — Kurumsal Doküman & Şartname RAG Asistanı</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'electric-indigo': '#6366F1',
+            'emerald-verified': '#10B981',
+            'amber-warn': '#F59E0B',
+            'border-subtle': '#1F2937',
+            'border-hover': '#3D4756',
+            'primary': '#494BD6',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#1000A9',
+            'on-primary-container': '#E1E0FF',
+            'secondary': '#006C49',
+            'on-secondary': '#FFFFFF',
+            'secondary-container': '#003824',
+            'on-secondary-container': '#6FFBBE',
+            'surface': '#0B0F19',
+            'on-surface': '#EEF0FF',
+            'surface-container-low': '#111827',
+            'on-surface-low': '#DFE2F1',
+            'surface-container': '#141B2B',
+            'surface-container-high': '#171B26',
+            'surface-container-highest': '#293040',
+            'on-surface-variant': '#A8ABB9',
+            'outline': '#5A5E6A',
+            'outline-variant': '#1F2937',
+            'error': '#DE3730',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+          },
+          fontFamily: {
+            'display': ['"Inter"', 'sans-serif'],
+            'headline': ['"Inter"', 'sans-serif'],
+            'title': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .indigo-glow { box-shadow: 0 0 28px -8px rgba(99, 102, 241, 0.25); }
+    .indigo-glow-focus:focus-within {
+      box-shadow: 0 0 32px -6px rgba(99, 102, 241, 0.38);
+      border-color: #6366F1;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; }
+    /* Koyu tema ince kaydırma çubuğu */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F19; }
+    ::-webkit-scrollbar-thumb { background: #293040; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #494BD6; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="grid grid-cols-1 lg:grid-cols-[290px_1fr] min-h-screen w-full">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="bg-surface-container-low border-b lg:border-b-0 lg:border-r border-border-subtle flex flex-col justify-between p-gutter-md gap-gutter-lg lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand Header -->
+        <header class="flex items-center justify-between gap-2 pb-gutter-md border-b border-border-subtle">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary-container border border-electric-indigo/40 flex items-center justify-center shrink-0 indigo-glow">
+              <span class="material-symbols-outlined text-title-md text-on-primary-container" aria-hidden="true">auto_awesome</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-on-surface tracking-tight">DocuRAG AI</span>
+              <div class="flex items-center gap-1.5">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-verified"></span>
+                <span class="font-label text-label-sm text-on-secondary-container">ChromaDB Aktif</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Upload Zone -->
+        <section aria-label="Doküman Yükleme" class="flex flex-col gap-gutter-sm">
+          <label id="drop-zone" for="file-upload" class="rounded-md border border-dashed border-border-hover bg-surface-container/60 hover:bg-surface-container hover:border-electric-indigo transition-colors p-gutter-md flex flex-col items-center justify-center text-center gap-2 cursor-pointer">
+            <span class="material-symbols-outlined text-headline-md text-electric-indigo" aria-hidden="true">upload_file</span>
+            <span id="drop-label" class="font-body text-body-sm text-on-surface-variant">PDF, Word, Excel, PPTX, CSV veya TXT seç</span>
+            <input id="file-upload" type="file" accept=".pdf,.txt,.docx,.xlsx,.csv,.pptx,.md" class="sr-only" multiple>
+          </label>
+
+          <button id="btn-reindex" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-electric-indigo transition-colors cursor-pointer disabled:opacity-60">
+            <span id="reindex-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">sync</span>
+            <span id="reindex-text">İndeksle / Güncelle</span>
+          </button>
+
+          <div id="upload-status" hidden class="text-label-sm px-2.5 py-1.5 rounded bg-secondary-container/70 border border-secondary text-on-secondary-container"></div>
+        </section>
+
+        <!-- Loaded Documents List (Checkboxes + Delete) -->
+        <section aria-label="Referans Dokümanlar" class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="doc-list-title" class="font-title text-title-sm text-on-surface-variant">Referans Belgeler (0/0)</h2>
+            <button id="btn-toggle-all" type="button" class="font-label text-label-sm text-electric-indigo hover:underline cursor-pointer">Tümü</button>
+          </div>
+          <p class="font-body text-label-sm text-on-surface-variant/75 -mt-1">Sadece işaretli belgelerde arama yapılır.</p>
+          <div id="doc-list" class="flex flex-col gap-2"></div>
+        </section>
+      </div>
+
+      <!-- Bottom Settings -->
+      <section aria-label="RAG Ayarları" class="pt-gutter-md border-t border-border-subtle flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <label for="topk-slider" class="font-label text-label-sm text-on-surface-variant">Arama Derinliği (Top-K)</label>
+            <span id="topk-value" class="font-mono text-mono-sm text-on-primary-container bg-primary-container px-2 py-0.5 rounded-sm tabular-nums">4</span>
+          </div>
+          <input id="topk-slider" type="range" min="2" max="8" value="4" class="w-full h-1.5 bg-surface-container-highest rounded-full appearance-none cursor-pointer accent-electric-indigo">
+        </div>
+
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-surface-container border border-border-subtle">
+          <span class="font-label text-label-sm text-on-surface-variant">Model</span>
+          <span id="sidebar-model" class="font-mono text-mono-sm text-on-surface-low">gemini-3.5-flash-lite</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2">
+          <button id="btn-clear-chat" type="button" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-surface-container border border-border-subtle text-on-surface-low font-label text-label-lg hover:border-border-hover hover:bg-surface-container-high transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-body-md text-on-surface-variant" aria-hidden="true">delete_sweep</span>
+            <span>Sohbeti Temizle</span>
+          </button>
+
+          <button id="btn-export-md" type="button" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-surface-container border border-border-subtle text-on-surface-low font-label text-label-lg hover:border-border-hover hover:bg-surface-container-high transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-body-md text-on-surface-variant" aria-hidden="true">markdown</span>
+            <span>Raporu İndir (.md)</span>
+          </button>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex flex-col justify-between min-h-screen bg-surface relative">
+
+      <!-- Top Slim KPI Bar -->
+      <header class="sticky top-0 z-20 bg-surface/85 backdrop-blur-md border-b border-border-subtle px-gutter-lg py-3">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low border border-border-subtle">
+              <span class="material-symbols-outlined text-body-sm text-electric-indigo" aria-hidden="true">folder_open</span>
+              <span id="kpi-docs" class="font-label text-label-sm text-on-surface-low tabular-nums">Aktif Referans: -</span>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low border border-border-subtle">
+              <span class="material-symbols-outlined text-body-sm text-electric-indigo" aria-hidden="true">segment</span>
+              <span id="kpi-chunks" class="font-label text-label-sm text-on-surface-low tabular-nums">İndeksli Parça: -</span>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low border border-border-subtle">
+              <span class="material-symbols-outlined text-body-sm text-electric-indigo" aria-hidden="true">neurology</span>
+              <span id="kpi-model" class="font-label text-label-sm text-on-surface-low">Model: gemini-3.5-flash-lite</span>
+            </div>
+          </div>
+
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container border border-secondary">
+            <span class="material-symbols-outlined text-body-sm text-on-secondary-container" aria-hidden="true">verified_user</span>
+            <span class="font-label text-label-sm text-on-secondary-container">Durum: Halüsinasyon Korumalı</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Chat Stream -->
+      <section aria-label="Soru ve Yanıt Akışı" class="flex-1 px-gutter-lg py-gutter-xl">
+        <div id="chat-stream" class="max-w-4xl mx-auto flex flex-col gap-gutter-lg pb-8">
+          <div id="empty-state" class="rounded-lg bg-surface-container-low/70 border border-border-subtle p-gutter-xl text-center flex flex-col items-center gap-3 my-8">
+            <div class="w-12 h-12 rounded-md bg-primary-container border border-electric-indigo/40 flex items-center justify-center indigo-glow">
+              <span class="material-symbols-outlined text-headline-md text-on-primary-container">auto_awesome</span>
+            </div>
+            <h1 class="font-headline text-headline-md text-on-surface">Kurumsal Doküman & Şartname RAG Asistanı</h1>
+            <p class="font-body text-body-md text-on-surface-variant max-w-xl">
+              Yalnızca sol menüde seçili olan prosedür, sözleşme ve talimatlara dayanarak dosya adı, sayfa ve madde kaynağıyla doğrulanmış yanıtlar üretir.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Floating Bottom Prompt Bar -->
+      <footer class="sticky bottom-0 z-20 px-gutter-lg pb-gutter-lg pt-3 bg-gradient-to-t from-surface via-surface/95 to-transparent">
+        <div class="max-w-4xl mx-auto flex flex-col gap-2.5">
+
+          <!-- Quick-Test Suggestion Chips -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-prompt="Tedarikçi teslimatı 5 iş günü geciktirirse ceza ne olur ve kalite kontrolde kaç majör hatada parti reddedilir?" class="quick-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low border border-border-subtle text-on-surface-low font-label text-label-sm hover:border-electric-indigo hover:bg-surface-container transition-colors cursor-pointer">
+              <span>⚖️ Çapraz Doküman</span>
+            </button>
+
+            <button type="button" data-prompt="İhracat paletlerinin maksimum istif yüksekliği nedir ve 50 mikron kalınlığındaki boya kaplaması kabul edilir mi?" class="quick-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low border border-border-subtle text-on-surface-low font-label text-label-sm hover:border-electric-indigo hover:bg-surface-container transition-colors cursor-pointer">
+              <span>📦 Depo & Kalite</span>
+            </button>
+
+            <button type="button" data-prompt="Boyahanede çalışırken hangi koruyucu ekipmanlar zorunlu ve enjeksiyon makinelerinin yağ bakımı kaç saatte bir yapılır?" class="quick-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low border border-border-subtle text-on-surface-low font-label text-label-sm hover:border-electric-indigo hover:bg-surface-container transition-colors cursor-pointer">
+              <span>🦺 İSG & Bakım</span>
+            </button>
+
+            <button type="button" data-prompt="Çalışanların yıllık izin hakkı kaç gündür?" class="quick-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low border border-border-subtle text-on-surface-low font-label text-label-sm hover:border-electric-indigo hover:bg-surface-container transition-colors cursor-pointer">
+              <span>🛡️ Halüsinasyon Testi</span>
+            </button>
+          </div>
+
+          <!-- Prompt Input -->
+          <form id="prompt-form" class="indigo-glow-focus rounded-lg bg-surface-container-low/90 backdrop-blur-md border border-border-subtle p-2 pl-4 flex items-center gap-3 transition-colors">
+            <label for="prompt-input" class="sr-only">Soru Sor</label>
+            <input id="prompt-input" type="text" autocomplete="off" placeholder="Şartname, kalite, İSG veya depo kuralları hakkında soru sorun..." class="flex-1 bg-transparent border-0 focus:ring-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant p-0">
+            <button id="btn-send" type="submit" aria-label="Soruyu Gönder" class="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-electric-indigo transition-colors cursor-pointer shrink-0 disabled:opacity-50">
+              <span>Gönder</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+            </button>
+          </form>
+
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    const chatStream = document.getElementById('chat-stream');
+    const emptyState = document.getElementById('empty-state');
+    const promptForm = document.getElementById('prompt-form');
+    const promptInput = document.getElementById('prompt-input');
+    const btnSend = document.getElementById('btn-send');
+    const slider = document.getElementById('topk-slider');
+    const topkVal = document.getElementById('topk-value');
+    const fileInput = document.getElementById('file-upload');
+    const dropZone = document.getElementById('drop-zone');
+    const dropLabel = document.getElementById('drop-label');
+    const btnReindex = document.getElementById('btn-reindex');
+    const reindexIcon = document.getElementById('reindex-icon');
+    const reindexText = document.getElementById('reindex-text');
+    const uploadStatus = document.getElementById('upload-status');
+    const docList = document.getElementById('doc-list');
+    const docListTitle = document.getElementById('doc-list-title');
+    const btnToggleAll = document.getElementById('btn-toggle-all');
+    const kpiDocs = document.getElementById('kpi-docs');
+    const kpiChunks = document.getElementById('kpi-chunks');
+    const kpiModel = document.getElementById('kpi-model');
+    const sidebarModel = document.getElementById('sidebar-model');
+
+    let yuklenecekDosyalar = [];
+    let tumDokumanlar = [];
+    let aktifDokumanlar = new Set();
+    let ilkYukleme = true;
+    let sohbetGecmisi = [];
+    let kartSayaci = 0;
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = String(str);
+      return div.innerHTML
+        .replace(/"/g, '&' + 'quot;')
+        .replace(/'/g, '&' + '#39;');
+    }
+
+    function sayaclariGuncelle() {
+      const toplam = tumDokumanlar.length;
+      const aktif = aktifDokumanlar.size;
+      docListTitle.textContent = `Referans Belgeler (${aktif}/${toplam})`;
+      kpiDocs.textContent = `Aktif Referans: ${aktif}/${toplam}`;
+      btnToggleAll.textContent = (aktif === toplam && toplam > 0) ? 'Hiçbiri' : 'Tümü';
+    }
+
+    function dokumanListesiniCiz() {
+      sayaclariGuncelle();
+
+      if (tumDokumanlar.length === 0) {
+        docList.innerHTML = `<p class="font-body text-body-sm text-on-surface-variant">Henüz doküman yok.</p>`;
+        return;
+      }
+
+      docList.innerHTML = tumDokumanlar.map(d => {
+        const secili = aktifDokumanlar.has(d.ad);
+        const kartOpaklik = secili ? '' : 'opacity-50';
+        return `
+          <div class="w-full rounded bg-surface-container border border-border-subtle px-2.5 py-2 flex items-center justify-between gap-2 hover:border-border-hover hover:bg-surface-container-high transition-all ${kartOpaklik}">
+            <label title="${escapeHtml(d.ad)}" class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+              <input type="checkbox" class="doc-check rounded-sm bg-surface border-border-hover text-electric-indigo focus:ring-electric-indigo cursor-pointer shrink-0" data-doc="${escapeHtml(d.ad)}" ${secili ? 'checked' : ''}>
+              <span class="font-mono text-mono-sm text-on-surface truncate">${escapeHtml(d.ad)}</span>
+            </label>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="font-label text-label-sm text-on-surface-variant bg-surface-container-highest px-1.5 py-0.5 rounded-sm">${escapeHtml(d.uzanti)}</span>
+              <button type="button" class="doc-delete p-1 rounded hover:bg-error/20 text-on-surface-variant hover:text-error transition-colors cursor-pointer" data-doc="${escapeHtml(d.ad)}" title="Dokümanı sil">
+                <span class="material-symbols-outlined text-body-md">delete</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      docList.querySelectorAll('.doc-check').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const ad = cb.getAttribute('data-doc');
+          if (cb.checked) {
+            aktifDokumanlar.add(ad);
+          } else {
+            aktifDokumanlar.delete(ad);
+          }
+          dokumanListesiniCiz();
+        });
+      });
+
+      docList.querySelectorAll('.doc-delete').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ad = btn.getAttribute('data-doc');
+          dokumanSil(ad);
+        });
+      });
+    }
+
+    function arayuzDurumunuGuncelle(data) {
+      const yeniListe = data.dokumanlar || [];
+      const yeniAdlar = new Set(yeniListe.map(d => d.ad));
+      const eskiAdlar = new Set(tumDokumanlar.map(d => d.ad));
+
+      if (ilkYukleme) {
+        aktifDokumanlar = new Set(yeniAdlar);
+        ilkYukleme = false;
+      } else {
+        // Silinenleri çıkar, yeni eklenenleri otomatik seçili yap
+        aktifDokumanlar = new Set([...aktifDokumanlar].filter(ad => yeniAdlar.has(ad)));
+        yeniAdlar.forEach(ad => {
+          if (!eskiAdlar.has(ad)) aktifDokumanlar.add(ad);
+        });
+      }
+
+      tumDokumanlar = yeniListe;
+      kpiChunks.textContent = `İndeksli Parça: ${data.parca_sayisi}`;
+      if (data.model) {
+        kpiModel.textContent = `Model: ${data.model}`;
+        sidebarModel.textContent = data.model;
+      }
+
+      dokumanListesiniCiz();
+    }
+
+    async function dokumanSil(dosyaAdi) {
+      if (!confirm(`"${dosyaAdi}" dosyasını silip veritabanını güncellemek istiyor musunuz?`)) return;
+
+      uploadStatus.textContent = `⏳ "${dosyaAdi}" siliniyor ve veritabanı güncelleniyor...`;
+      uploadStatus.hidden = false;
+
+      try {
+        const res = await fetch(`/api/dokuman/${encodeURIComponent(dosyaAdi)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Silme işlemi başarısız');
+
+        arayuzDurumunuGuncelle(data);
+        uploadStatus.textContent = `✓ ${data.mesaj}`;
+      } catch (err) {
+        uploadStatus.textContent = `Hata: ${err.message}`;
+      }
+    }
+
+    btnToggleAll.addEventListener('click', () => {
+      if (aktifDokumanlar.size === tumDokumanlar.length) {
+        aktifDokumanlar.clear();
+      } else {
+        aktifDokumanlar = new Set(tumDokumanlar.map(d => d.ad));
+      }
+      dokumanListesiniCiz();
+    });
+
+    async function durumuYukle() {
+      try {
+        const res = await fetch('/api/durum');
+        if (res.ok) {
+          const data = await res.json();
+          arayuzDurumunuGuncelle(data);
+        }
+      } catch (err) {
+        console.error('Durum alınamadı:', err);
+      }
+    }
+
+    slider.addEventListener('input', () => {
+      topkVal.textContent = slider.value;
+    });
+
+    function dosyalariKaydet(fileList) {
+      yuklenecekDosyalar = Array.from(fileList || []);
+      if (yuklenecekDosyalar.length > 0) {
+        dropLabel.textContent = `${yuklenecekDosyalar.length} dosya seçildi — İndeksle'ye basın`;
+      } else {
+        dropLabel.textContent = 'PDF, Word, Excel, PPTX, CSV veya TXT seç';
+      }
+    }
+
+    fileInput.addEventListener('change', (e) => dosyalariKaydet(e.target.files));
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-electric-indigo', 'bg-surface-container');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-electric-indigo', 'bg-surface-container');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-electric-indigo', 'bg-surface-container');
+      dosyalariKaydet(e.dataTransfer.files);
+    });
+
+    btnReindex.addEventListener('click', async () => {
+      btnReindex.disabled = true;
+      reindexIcon.classList.add('spin');
+      reindexText.textContent = 'İndeksleniyor...';
+      uploadStatus.hidden = true;
+
+      try {
+        const formData = new FormData();
+        yuklenecekDosyalar.forEach(f => formData.append('dosyalar', f));
+
+        const res = await fetch('/api/indeksle', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'İndeksleme başarısız');
+
+        arayuzDurumunuGuncelle(data);
+        yuklenecekDosyalar = [];
+        fileInput.value = '';
+        dropLabel.textContent = 'PDF, Word, Excel, PPTX, CSV veya TXT seç';
+        uploadStatus.textContent = `✓ ${data.mesaj}`;
+        uploadStatus.hidden = false;
+      } catch (err) {
+        uploadStatus.textContent = `Hata: ${err.message}`;
+        uploadStatus.hidden = false;
+      } finally {
+        btnReindex.disabled = false;
+        reindexIcon.classList.remove('spin');
+        reindexText.textContent = 'İndeksle / Güncelle';
+      }
+    });
+
+    function kullaniciBalonuEkle(metin) {
+      if (emptyState) emptyState.hidden = true;
+      const div = document.createElement('div');
+      div.className = 'flex justify-end';
+      div.innerHTML = `
+        <div class="max-w-2xl rounded-lg rounded-br-sm bg-primary/20 border border-electric-indigo/40 px-gutter-md py-3.5 indigo-glow">
+          <p class="font-body text-body-md text-on-surface whitespace-pre-wrap">${escapeHtml(metin)}</p>
+        </div>
+      `;
+      chatStream.appendChild(div);
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function yukleniyorKartiEkle() {
+      const div = document.createElement('article');
+      div.className = 'w-full rounded-md bg-surface-container-low border border-border-subtle p-gutter-lg flex items-center gap-3 text-on-surface-variant';
+      div.innerHTML = `
+        <span class="material-symbols-outlined text-title-md text-electric-indigo spin">progress_activity</span>
+        <span class="font-body text-body-md">Seçili belgeler taranıyor ve kaynaklar doğrulanıyor...</span>
+      `;
+      chatStream.appendChild(div);
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      return div;
+    }
+
+    function asistanKartiEkle(data) {
+      kartSayaci += 1;
+      const panelId = `sim-panel-${kartSayaci}`;
+      const chevronId = `sim-chev-${kartSayaci}`;
+
+      const rozetHtml = data.belgelerde_var_mi
+        ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container border border-secondary font-label text-label-sm">✓ Belgeden Doğrulandı</span>`
+        : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-warn/15 text-amber-warn border border-amber-warn/40 font-label text-label-sm">⚠ Belgede Bulunamadı · Halüsinasyon Koruması</span>`;
+
+      const kaynaklarHtml = (data.kaynaklar && data.kaynaklar.length > 0)
+        ? `
+          <div class="flex flex-col gap-gutter-sm pt-2">
+            <h3 class="font-title text-title-sm text-on-surface-variant flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-body-md text-electric-indigo">library_books</span>
+              <span>Doğrulanmış Kaynaklar</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
+              ${data.kaynaklar.map(k => `
+                <div class="h-full rounded-md bg-surface-container border border-border-subtle p-gutter-md flex flex-col justify-between gap-2 hover:border-electric-indigo transition-colors">
+                  <header class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="material-symbols-outlined text-body-md text-electric-indigo shrink-0">description</span>
+                      <span class="font-mono text-mono-sm text-on-surface truncate">${escapeHtml(k.dosya)}</span>
+                    </div>
+                    <span class="font-label text-label-sm text-on-primary-container bg-primary-container px-2 py-0.5 rounded-full shrink-0 tabular-nums">Sayfa ${escapeHtml(k.sayfa)}</span>
+                  </header>
+                  <p class="font-title text-title-sm text-on-surface-low">${escapeHtml(k.ilgili_bolum)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : '';
+
+      const skorlarHtml = (data.bulunanlar && data.bulunanlar.length > 0)
+        ? `
+          <div class="rounded-md bg-surface-container border border-border-subtle overflow-hidden">
+            <button type="button" data-toggle="${panelId}" data-chevron="${chevronId}" aria-expanded="true" class="sim-toggle w-full px-gutter-md py-2.5 flex items-center justify-between text-left hover:bg-surface-container-high transition-colors cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-body-md text-electric-indigo">analytics</span>
+                <span class="font-title text-title-sm text-on-surface-low">Benzerlik Skorları (Top-${data.bulunanlar.length})</span>
+              </div>
+              <span id="${chevronId}" class="material-symbols-outlined text-body-md text-on-surface-variant">expand_less</span>
+            </button>
+            <div id="${panelId}" class="px-gutter-md pb-gutter-md pt-2 flex flex-col gap-2.5 border-t border-border-subtle">
+              ${data.bulunanlar.map(b => {
+                const yuzde = Math.max(0, Math.min(100, Number(b.skor)));
+                const barClass = yuzde >= 74 ? 'bg-electric-indigo' : 'bg-primary/70';
+                return `
+                  <div class="flex flex-col gap-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-mono-sm text-on-surface-low truncate">${escapeHtml(b.dosya)} · Sayfa ${escapeHtml(b.sayfa)}</span>
+                      <span class="font-mono text-mono-sm text-on-primary-container tabular-nums shrink-0">%${yuzde.toFixed(1)}</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+                      <div class="h-full rounded-full ${barClass}" style="width: ${yuzde}%;"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `
+        : '';
+
+      const article = document.createElement('article');
+      article.className = 'w-full rounded-md bg-surface-container-low border border-border-subtle p-gutter-lg flex flex-col gap-gutter-md';
+      article.innerHTML = `
+        <header class="flex flex-wrap items-center justify-between gap-2 pb-gutter-sm border-b border-border-subtle">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded bg-primary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-body-md text-on-primary-container">smart_toy</span>
+            </div>
+            ${rozetHtml}
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container border border-border-subtle font-mono text-mono-sm text-on-surface-variant tabular-nums">
+            ⚡ ${Number(data.sure || 0).toFixed(2)} sn
+          </span>
+        </header>
+        <div class="font-body text-body-md text-on-surface whitespace-pre-wrap leading-relaxed">${escapeHtml(data.cevap)}</div>
+        ${kaynaklarHtml}
+        ${skorlarHtml}
+      `;
+
+      const toggleBtn = article.querySelector('.sim-toggle');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const panel = document.getElementById(toggleBtn.dataset.toggle);
+          const chev = document.getElementById(toggleBtn.dataset.chevron);
+          const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+          toggleBtn.setAttribute('aria-expanded', String(!expanded));
+          panel.hidden = expanded;
+          chev.textContent = expanded ? 'expand_more' : 'expand_less';
+        });
+      }
+
+      chatStream.appendChild(article);
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    async function soruGonder(soruMetni) {
+      const temiz = soruMetni.trim();
+      if (!temiz) return;
+
+      promptInput.value = '';
+      promptInput.disabled = true;
+      btnSend.disabled = true;
+
+      kullaniciBalonuEkle(temiz);
+      const loader = yukleniyorKartiEkle();
+
+      try {
+        const res = await fetch('/api/sor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            soru: temiz,
+            top_k: Number(slider.value),
+            secili_dosyalar: Array.from(aktifDokumanlar),
+          }),
+        });
+        const data = await res.json();
+        loader.remove();
+
+        if (!res.ok) {
+          throw new Error(data.detail || 'Yanıt alınamadı.');
+        }
+
+        asistanKartiEkle(data);
+        sohbetGecmisi.push({ soru: temiz, ...data });
+      } catch (err) {
+        loader.remove();
+        asistanKartiEkle({
+          belgelerde_var_mi: false,
+          cevap: `Hata oluştu: ${err.message}`,
+          kaynaklar: [],
+          bulunanlar: [],
+          sure: 0,
+        });
+      } finally {
+        promptInput.disabled = false;
+        btnSend.disabled = false;
+        promptInput.focus();
+      }
+    }
+
+    promptForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      soruGonder(promptInput.value);
+    });
+
+    document.querySelectorAll('.quick-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const p = chip.getAttribute('data-prompt') || '';
+        if (p) soruGonder(p);
+      });
+    });
+
+    document.getElementById('btn-clear-chat').addEventListener('click', () => {
+      sohbetGecmisi = [];
+      chatStream.innerHTML = '';
+      if (emptyState) {
+        emptyState.hidden = false;
+        chatStream.appendChild(emptyState);
+      }
+    });
+
+    document.getElementById('btn-export-md').addEventListener('click', () => {
+      if (sohbetGecmisi.length === 0) return;
+      const satirlar = ['# DocuRAG AI — Oturum Raporu\n'];
+      sohbetGecmisi.forEach((item, idx) => {
+        satirlar.push(`## ${idx + 1}. Soru\n${item.soru}\n`);
+        satirlar.push(`### Yanıt\n${item.cevap}\n`);
+        if (item.kaynaklar && item.kaynaklar.length > 0) {
+          satirlar.push('**Doğrulanmış Kaynaklar:**');
+          item.kaynaklar.forEach(k => {
+            satirlar.push(`- \`${k.dosya}\` (Sayfa ${k.sayfa}) — ${k.ilgili_bolum}`);
+          });
+        }
+        satirlar.push('\n---\n');
+      });
+
+      const blob = new Blob([satirlar.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'docurag_oturum_raporu.md';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    durumuYukle();
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+﻿DOKÜMAN KODU: ISG-02 | REVİZYON: 3.1 | YÜRÜRLÜK: 01.07.2026
+İŞ SAĞLIĞI, GÜVENLİĞİ VE PERİYODİK BAKIM PROSEDÜRÜ
+
+MADDE 1 - KİŞİSEL KORUYUCU DONANIM (KKD) ZORUNLULUĞU
+- Üretim sahasına giren tüm personel ve ziyaretçiler çelik burunlu iş ayakkabısı ve koruyucu gözlük takmak zorundadır.
+- Enjeksiyon presleri ve taşlama bölümünde gürültü düzeyi 85 dB üzerinde olduğundan kulak tıkacı veya kulaklık kullanımı zorunludur.
+- Boyahane ve kimyasal hazırlama alanlarında karbon filtreli solunum maskesi (FFP3 / yarım yüz) ve nitril eldiven olmadan çalışılamaz.
+
+MADDE 2 - PERİYODİK MAKİNE BAKIM ARALIKLARI
+- Enjeksiyon makineleri: Her 250 çalışma saatinde hidrolik yağ ve filtre kontrolü; yılda 1 kez kapsamlı revizyon yapılır.
+- Hava kompresörleri ve basınçlı kaplar: 6 ayda bir yetkili mühendis tarafından basınç testi, her vardiya başında su tahliyesi yapılır.
+- Forklift ve istif makineleri: Günlük vardiya başı kontrol formu doldurulur; 3 ayda bir periyodik muayeneden geçer.
+
+MADDE 3 - ACİL DURUM VE İŞ KAZASI BİLDİRİMİ
+Herhangi bir ramak kala olayı veya iş kazası derhal vardiya amirine ve İSG uzmanına bildirilir. Kaza sonrası olay yeri, İSG uzmanı incelemesini tamamlayana kadar değiştirilmez.

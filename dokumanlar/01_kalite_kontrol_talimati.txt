@@ -1,0 +1,19 @@
+﻿DOKÜMAN KODU: KKT-01 | REVİZYON: 2.4 | YÜRÜRLÜK: 01.09.2026
+ÜRETİM VE KALİTE KONTROL TALİMATI
+
+MADDE 1 - KAPSAM
+Bu talimat, enjeksiyon ve metal işleme hatlarından çıkan standart bağlantı setleri ile mobilya aksesuarlarının giriş, proses içi ve final kalite kontrol kurallarını kapsar.
+
+MADDE 2 - ÖLÇÜSEL TOLERANSLAR
+- Kritik montaj eksen mesafelerinde kabul edilebilir tolerans: ±0,15 mm.
+- Dış gövde genel ölçülerinde kabul edilebilir tolerans: ±0,40 mm.
+- Kaplama (boya/elektrostatik) kalınlığı 60 ile 90 mikron arasında olmalıdır. 55 mikron altı kaplamalar doğrudan "Şartlı Ret" olarak işaretlenir ve yeniden boyamaya alınır.
+
+MADDE 3 - NUMUNE ALMA VE PARTİ RET KRİTERLERİ (AQL)
+Her üretim partisinden (1.000 - 3.200 adet arası) rastgele 80 adet numune çekilir:
+- Kritik hata (kırık, eksik diş, montajı engelleyen çapaksız delik hatası): 0 adet kabul, 1 adet ve üzeri tespit edilirse TÜM PARTİ REDDEDİLİR (%100 ayıklamaya alınır).
+- Majör hata (görünür boya akması, belirgin çizik, renk ton farkı): En fazla 3 adet kabul edilir; 4 adet ve üzeri majör hatada parti reddedilir.
+- Minör hata (iç yüzeyde görünmeyen hafif iz): En fazla 7 adet kabul edilir.
+
+MADDE 4 - KARANTİNA SÜRECİ
+Reddedilen partiler en geç 2 saat içinde kırmızı etiketle "Karantina Alanı - B2" bölgesine taşınır. Kalite mühendisi onayı olmadan üretim hattına geri çekilemez.

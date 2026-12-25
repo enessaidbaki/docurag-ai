@@ -1,0 +1,15 @@
+﻿DOKÜMAN KODU: DEP-03 | REVİZYON: 1.5 | YÜRÜRLÜK: 01.11.2026
+SEVKİYAT VE DEPO YÖNETMELİĞİ
+
+MADDE 1 - AMBALAJ VE PALET STANDARTLARI
+- İhracat sevkiyatlarında yalnızca ISPM-15 ısıl işlem damgalı Euro palet (80x120 cm) kullanılır.
+- Tek bir kolinin brüt ağırlığı elle taşıma güvenliği gereği 18 kg'ı geçemez; 18 kg üzeri koliler "Ağır Yük - Çift Kişi" etiketiyle palet üzerinde sevk edilir.
+- Palet istif yüksekliği zemin dahil en fazla 160 cm olabilir ve tüm paletler en az 4 tur streç film ile sarılır.
+
+MADDE 2 - STOK TAKİBİ VE FIFO KURALI
+- Boya, kimyasal tiner ve yapıştırıcı gibi raf ömrü olan malzemelerde kesinlikle FIFO (İlk Giren İlk Çıkar) yöntemi uygulanır.
+- Raf ömrünün dolmasına 30 günden az kalan kimyasallar sarı etiketle işaretlenir ve üretim planlama ekibine raporlanır.
+
+MADDE 3 - SAYIM VE MUTABAKAT
+- A grubu kritik hammaddeler her ayın son iş günü sayılır.
+- Genel depo sayımı yılda 2 kez (Haziran ve Aralık) yapılır. %1'in üzerindeki stok farklarında depo sorumlusu düzeltici faaliyet raporu düzenler.
